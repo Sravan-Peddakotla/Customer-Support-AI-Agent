@@ -3,7 +3,7 @@ import { defineConfig } from "drizzle-kit";
 
 loadEnvConfig(process.cwd());
 
-const url = process.env.DATABASE_URL ?? "file:local.db";
+const url = process.env.DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? "file:local.db";
 const remote = !url.startsWith("file:");
 
 export default defineConfig(
@@ -14,7 +14,7 @@ export default defineConfig(
         out: "./drizzle",
         dbCredentials: {
           url,
-          authToken: process.env.DATABASE_AUTH_TOKEN,
+          authToken: process.env.DATABASE_AUTH_TOKEN ?? process.env.TURSO_AUTH_TOKEN,
         },
       }
     : {

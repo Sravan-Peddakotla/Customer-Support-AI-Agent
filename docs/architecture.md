@@ -6,7 +6,7 @@ The app uses Next.js App Router and TypeScript. Route Handlers expose server API
 
 ### Database
 
-Drizzle ORM uses the libSQL client. Local development can use a SQLite file with `DATABASE_URL=file:local.db`. Vercel production must use a persistent remote SQLite-compatible endpoint, configured through `DATABASE_URL` and `DATABASE_AUTH_TOKEN` (Turso Cloud is the selected candidate). A SQLite file in a Vercel Function or its `/tmp` directory is not production persistence: instances are isolated and temporary.
+Drizzle ORM uses the libSQL client. Local development can use a SQLite file with `DATABASE_URL=file:local.db`. Vercel production must use a persistent remote SQLite-compatible endpoint. The app accepts `DATABASE_URL`/`DATABASE_AUTH_TOKEN` or the Vercel Turso integration names `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`. A SQLite file in a Vercel Function or its `/tmp` directory is not production persistence: instances are isolated and temporary.
 
 Do not add production secrets to source control. Set the production URL and token in the Vercel project environment. Migrations and backup/restore procedures will be defined with the schema phase.
 
@@ -53,7 +53,7 @@ Policy text and citations are authoritative in SQLite. When Hugging Face and Qdr
 
 ### Production deployment
 
-Vercel production uses the persistent Turso/libSQL SQLite endpoint through `DATABASE_URL` and `DATABASE_AUTH_TOKEN`; a local function filesystem database is never used as production storage. Configure `GROQ_API_KEY` for generated responses and the Hugging Face/Qdrant variables for semantic RAG. Deploy committed Drizzle migrations with `DATABASE_URL` and `DATABASE_AUTH_TOKEN` set to the production database, then seed policy documents with `npm run db:seed:policies`. Do not run the local demo customer/order seeder in production. The no-login demo identity must be replaced with trusted customer authentication before exposing real customer orders.
+Vercel production uses the persistent Turso/libSQL SQLite endpoint; a local function filesystem database is never used as production storage. Connect Turso to the Vercel project or set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` manually, then redeploy. Deploy committed Drizzle migrations against that database and seed policy documents with `npm run db:seed:policies`. Do not run the local demo customer/order seeder in production. The no-login demo identity must be replaced with trusted customer authentication before exposing real customer orders.
 
 ### Agent guardrails
 

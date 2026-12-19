@@ -3,10 +3,10 @@ import nextEnv from "@next/env";
 
 nextEnv.loadEnvConfig(process.cwd());
 
-const url = process.env.DATABASE_URL ?? (process.env.NODE_ENV === "production" ? undefined : "file:local.db");
+const url = process.env.DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? (process.env.NODE_ENV === "production" ? undefined : "file:local.db");
 if (!url) throw new Error("Set DATABASE_URL before seeding policy documents.");
 
-const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
+const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN ?? process.env.TURSO_AUTH_TOKEN });
 const now = new Date().toISOString();
 const policies = [
   ["returns-standard", "Standard returns", "Customer Returns Policy · section 1", "Normal, non-personalized products may be returned within 7 calendar days after delivery. The order must be delivered and the request must be within the 7-day window. After 7 days, change-of-mind returns are not accepted. Already returned or refunded orders cannot start a second return."],

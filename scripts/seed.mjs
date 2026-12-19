@@ -5,6 +5,7 @@ nextEnv.loadEnvConfig(process.cwd());
 
 const url =
   process.env.DATABASE_URL ??
+  process.env.TURSO_DATABASE_URL ??
   (process.env.NODE_ENV === "production" ? undefined : "file:local.db");
 
 if (!url) {
@@ -13,7 +14,7 @@ if (!url) {
 
 const client = createClient({
   url,
-  authToken: process.env.DATABASE_AUTH_TOKEN,
+  authToken: process.env.DATABASE_AUTH_TOKEN ?? process.env.TURSO_AUTH_TOKEN,
 });
 
 const dateDaysAgo = (days) => {
