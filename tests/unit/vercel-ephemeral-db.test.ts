@@ -28,12 +28,11 @@ it("migrates and seeds a temporary database for Vercel production without databa
     "DATABASE_AUTH_TOKEN",
     "TURSO_AUTH_TOKEN",
   ] as const;
-  const original = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
 
   try {
-    process.env.VERCEL = "1";
-    process.env.NODE_ENV = "production";
-    for (const key of keys.slice(2)) delete process.env[key];
+    for (const key of keys) {
+      vi.stubEnv(key, key === "VERCEL" ? "1" : key === "NODE_ENV" ? "production" : undefined);
+    }
     vi.resetModules();
 
     const { initializeVercelEphemeralDatabase } = await import("../../src/server/db");
@@ -46,11 +45,7 @@ it("migrates and seeds a temporary database for Vercel production without databa
     expect(migrateMock).toHaveBeenCalledTimes(1);
     expect(client.batch).toHaveBeenCalledTimes(2);
   } finally {
-    for (const key of keys) {
-      const value = original[key];
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
+    vi.unstubAllEnvs();
     vi.resetModules();
     vi.clearAllMocks();
   }
