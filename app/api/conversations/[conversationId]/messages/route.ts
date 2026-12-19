@@ -5,7 +5,7 @@ import { runSupportDecision } from "@/src/server/agent/decision-engine";
 import type { SupportDecision } from "@/src/server/agent/decision-engine";
 import { createSupportTextStream } from "@/src/server/agent/customer-support-agent";
 import { getModelProviderStatus } from "@/src/server/agent/model-provider";
-import { db } from "@/src/server/db";
+import { db, initializeVercelEphemeralDatabase } from "@/src/server/db";
 import { conversations } from "@/src/server/db/schema";
 import { allowRequest } from "@/src/server/rate-limit";
 import { DEMO_CUSTOMER } from "@/src/server/demo-customer";
@@ -15,6 +15,7 @@ const messageSchema = z.object({ message: z.string().trim().min(1).max(1500) });
 export const maxDuration = 60;
 
 export async function POST(request: Request, { params }: RouteContext<"/api/conversations/[conversationId]/messages">) {
+  await initializeVercelEphemeralDatabase();
   const { conversationId } = await params;
   const parsed = messageSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Enter a message of 1 to 1,500 characters." }, { status: 400 });

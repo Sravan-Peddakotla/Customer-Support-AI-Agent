@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { initializeVercelEphemeralDatabase } from "@/src/server/db";
 import { searchCompanyPolicy } from "@/src/server/rag/policy-retrieval";
 import { allowRequest } from "@/src/server/rate-limit";
 import { DEMO_CUSTOMER } from "@/src/server/demo-customer";
@@ -6,6 +7,7 @@ import { DEMO_CUSTOMER } from "@/src/server/demo-customer";
 const searchSchema = z.object({ query: z.string().trim().min(3).max(300) });
 
 export async function POST(request: Request) {
+  await initializeVercelEphemeralDatabase();
   if (!await allowRequest(`policy:${DEMO_CUSTOMER.id}`, 20)) {
     return Response.json({ error: "Please wait before searching policies again." }, { status: 429 });
   }

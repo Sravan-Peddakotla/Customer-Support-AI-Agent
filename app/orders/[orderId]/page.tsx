@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { db } from "@/src/server/db";
+import { db, initializeVercelEphemeralDatabase } from "@/src/server/db";
 import {
   orderItems,
   orders,
@@ -29,6 +29,7 @@ export default function OrderDetailPage(props: PageProps<"/orders/[orderId]">) {
 
 async function OrderDetailContent({ params }: PageProps<"/orders/[orderId]">) {
   await connection();
+  await initializeVercelEphemeralDatabase();
   const { orderId } = await params;
   const [row] = await db
     .select({

@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { initializeVercelEphemeralDatabase } from "@/src/server/db";
 import { indexCompanyPolicies } from "@/src/server/rag/index-policies";
 
 export const maxDuration = 60;
@@ -9,6 +10,7 @@ export async function POST(request: Request) {
   if (!expected || !supplied || !safeEqual(expected, supplied)) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
+  await initializeVercelEphemeralDatabase();
   try {
     return Response.json(await indexCompanyPolicies());
   } catch (error) {

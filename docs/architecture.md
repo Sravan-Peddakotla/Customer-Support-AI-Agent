@@ -6,9 +6,11 @@ The app uses Next.js App Router and TypeScript. Route Handlers expose server API
 
 ### Database
 
-Drizzle ORM uses the libSQL client. Local development uses a SQLite file with `DATABASE_URL=file:local.db`. Production can use SQLite directly by setting `DATABASE_URL` to a file on a persistent mounted volume, such as `file:/data/my-agent.db` when `/data` is the volume mount. The directory must exist and be writable by the app. This file-backed setup is for a single application host; do not share the database file across independent hosts. Production can also use a remote SQLite-compatible endpoint through `DATABASE_URL`/`DATABASE_AUTH_TOKEN` or the Turso integration names `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`.
+Drizzle ORM uses the libSQL client. Local development uses a SQLite file with `DATABASE_URL=file:local.db`. For an assignment/demo deployed to Vercel, set `DATABASE_URL=file:/tmp/my-agent.db`. On first use, each function instance creates the schema and seeds the demo customer, orders, and policies. Vercel instances do not share `/tmp`, and instance recycling may erase data; this mode is intentionally ephemeral and is not suitable for shared production data.
 
-Do not add production secrets to source control. A file on an ephemeral serverless filesystem (including a Vercel Function or its `/tmp` directory) is not durable production storage; use a persistent volume or remote SQLite-compatible endpoint. Back up a production SQLite file using the hosting platform's persistent-volume backup procedure.
+For a single application host with a persistent disk or volume, `DATABASE_URL` can point to a file on that mount, such as `file:/data/my-agent.db` when `/data` is the volume mount. The directory must exist and be writable by the app. Do not share a SQLite file across independent hosts. A remote SQLite-compatible endpoint is also supported through `DATABASE_URL`/`DATABASE_AUTH_TOKEN` or the Turso integration names `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`.
+
+Do not add production secrets to source control. A file on an ephemeral serverless filesystem is suitable only for temporary assignment/demo data. Back up a persistent SQLite file using the hosting platform's volume-backup procedure.
 
 ### Agent boundaries
 
@@ -53,7 +55,7 @@ Policy text and citations are authoritative in SQLite. When Hugging Face and Qdr
 
 ### Production deployment
 
-Production can use a SQLite database file when the app host provides a persistent disk or volume. Set `DATABASE_URL` to the file URL on that mount, deploy committed Drizzle migrations with `npm run db:migrate`, and seed policy documents with `npm run db:seed:policies`. On serverless platforms without persistent filesystem storage, use a remote Turso/libSQL endpoint instead. Do not run the local demo customer/order seeder in production. The no-login demo identity must be replaced with trusted customer authentication before exposing real customer orders.
+For a temporary Vercel assignment deployment, set `DATABASE_URL=file:/tmp/my-agent.db`; each function initializes its own schema and demo data at runtime. For a persistent single-host deployment, set `DATABASE_URL` to a file on its mounted volume, run `npm run db:migrate`, and seed the required data. Do not expose the no-login demo identity as a real multi-customer storefront.
 
 ### Agent guardrails
 

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { desc, eq } from "drizzle-orm";
 import { connection } from "next/server";
 import OrdersDashboard from "@/app/orders-dashboard";
-import { db } from "@/src/server/db";
+import { db, initializeVercelEphemeralDatabase } from "@/src/server/db";
 import { orderItems, orders, products } from "@/src/server/db/schema";
 import { DEMO_CUSTOMER } from "@/src/server/demo-customer";
 
@@ -12,6 +12,7 @@ export default function Home() {
 
 async function OrdersPage() {
   await connection();
+  await initializeVercelEphemeralDatabase();
   const orderRows = await db
       .select({
         id: orders.id,

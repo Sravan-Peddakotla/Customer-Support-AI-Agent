@@ -1,10 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { listAgentEvents } from "@/src/server/agent/context-manager";
-import { db } from "@/src/server/db";
+import { db, initializeVercelEphemeralDatabase } from "@/src/server/db";
 import { conversations } from "@/src/server/db/schema";
 import { DEMO_CUSTOMER } from "@/src/server/demo-customer";
 
 export async function GET(_request: Request, { params }: RouteContext<"/api/conversations/[conversationId]/events">) {
+  await initializeVercelEphemeralDatabase();
   const { conversationId } = await params;
   const [thread] = await db.select({ id: conversations.id }).from(conversations).where(and(
     eq(conversations.id, conversationId),

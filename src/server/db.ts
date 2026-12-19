@@ -1,23 +1,32 @@
 import "server-only";
 
+import { join } from "node:path";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
+import { migrate } from "drizzle-orm/libsql/migrator";
+import { seedDemoData, seedPolicyDocuments } from "./db/seed-data.mjs";
 
 type Database = ReturnType<typeof drizzle>;
 
 let database: Database | undefined;
+let ephemeralInitialization: Promise<void> | undefined;
+
+function getDatabaseUrl(): string | undefined {
+  return (
+    process.env.DATABASE_URL ??
+    process.env.TURSO_DATABASE_URL ??
+    (process.env.NODE_ENV === "production" ? undefined : "file:local.db")
+  );
+}
 
 function getDatabase(): Database {
   if (database) return database;
 
-  const databaseUrl =
-    process.env.DATABASE_URL ??
-    process.env.TURSO_DATABASE_URL ??
-    (process.env.NODE_ENV === "production" ? undefined : "file:local.db");
+  const databaseUrl = getDatabaseUrl();
 
   if (!databaseUrl) {
     throw new Error(
-      "Set DATABASE_URL to a persistent SQLite file or remote SQLite-compatible database for production.",
+      "Set DATABASE_URL to a SQLite file or remote SQLite-compatible database in production.",
     );
   }
 
@@ -27,6 +36,22 @@ function getDatabase(): Database {
   });
   database = drizzle({ client });
   return database;
+}
+
+export async function initializeVercelEphemeralDatabase(): Promise<void> {
+  const databaseUrl = getDatabaseUrl();
+  if (process.env.VERCEL !== "1" || !databaseUrl?.startsWith("file:")) return;
+
+  if (!ephemeralInitialization) {
+    ephemeralInitialization = (async () => {
+      const instance = getDatabase();
+      await migrate(instance, { migrationsFolder: join(process.cwd(), "drizzle") });
+      await seedDemoData(instance.$client);
+      await seedPolicyDocuments(instance.$client);
+    })();
+  }
+
+  await ephemeralInitialization;
 }
 
 // Defer configuration checks and client creation until a handler actually queries the database.
