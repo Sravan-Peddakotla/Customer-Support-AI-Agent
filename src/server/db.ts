@@ -17,7 +17,7 @@ function getDatabase(): Database {
 
   if (!databaseUrl) {
     throw new Error(
-      "Configure DATABASE_URL or the Vercel Turso variables TURSO_DATABASE_URL and TURSO_AUTH_TOKEN for persistent production SQLite.",
+      "Set DATABASE_URL to a persistent SQLite file or remote SQLite-compatible database for production.",
     );
   }
 
