@@ -12,15 +12,21 @@ let database: Database | undefined;
 let ephemeralInitialization: Promise<void> | undefined;
 
 function getDatabaseUrl(): string | undefined {
-  return (
+  const databaseUrl =
     process.env.DATABASE_URL ||
-    process.env.TURSO_DATABASE_URL ||
-    (process.env.VERCEL === "1"
-      ? "file:/tmp/my-agent.db"
-      : process.env.NODE_ENV === "production"
-        ? undefined
-        : "file:local.db")
-  );
+    process.env.TURSO_DATABASE_URL;
+
+  if (
+    process.env.VERCEL === "1" &&
+    process.env.NODE_ENV === "production" &&
+    databaseUrl?.startsWith("file:")
+  ) {
+    throw new Error(
+      "Vercel production requires a shared persistent database. A file: database is local to one function instance.",
+    );
+  }
+
+  return databaseUrl ?? (process.env.NODE_ENV === "production" ? undefined : "file:local.db");
 }
 
 function getDatabase(): Database {
@@ -30,7 +36,7 @@ function getDatabase(): Database {
 
   if (!databaseUrl) {
     throw new Error(
-      "Set DATABASE_URL to a SQLite file or remote SQLite-compatible database in production.",
+      "Set DATABASE_URL or TURSO_DATABASE_URL to a shared persistent SQLite-compatible database in production. Vercel functions cannot share a local /tmp database.",
     );
   }
 

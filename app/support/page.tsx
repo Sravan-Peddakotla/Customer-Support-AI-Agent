@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getConversationMessages, getOrCreateConversation, listAgentEvents } from "@/src/server/agent/context-manager";
+import { initializeVercelEphemeralDatabase } from "@/src/server/db";
 import SupportWorkspace from "@/app/support-workspace";
 import { DEMO_CUSTOMER } from "@/src/server/demo-customer";
 
@@ -11,6 +12,7 @@ export default function SupportPage(props: PageProps<"/support">) {
 
 async function SupportPageContent({ searchParams }: PageProps<"/support">) {
   await connection();
+  await initializeVercelEphemeralDatabase();
   const params = await searchParams;
   const orderId = typeof params.orderId === "string" ? params.orderId : undefined;
   const productId = typeof params.productId === "string" ? params.productId : undefined;
