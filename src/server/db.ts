@@ -16,14 +16,18 @@ function getDatabaseUrl(): string | undefined {
     process.env.DATABASE_URL ||
     process.env.TURSO_DATABASE_URL;
 
-  if (
+  const isVercelProduction =
     process.env.VERCEL === "1" &&
-    process.env.NODE_ENV === "production" &&
-    databaseUrl?.startsWith("file:")
-  ) {
+    process.env.NODE_ENV === "production";
+
+  if (isVercelProduction && databaseUrl?.startsWith("file:")) {
     throw new Error(
-      "Vercel production requires a shared persistent database. A file: database is local to one function instance.",
+      "Vercel production cannot use a configured file: database URL. Unset it to use the temporary demo database or configure a shared persistent database.",
     );
+  }
+
+  if (isVercelProduction) {
+    return databaseUrl ?? "file:/tmp/my-agent.db";
   }
 
   return databaseUrl ?? (process.env.NODE_ENV === "production" ? undefined : "file:local.db");
@@ -36,7 +40,7 @@ function getDatabase(): Database {
 
   if (!databaseUrl) {
     throw new Error(
-      "Set DATABASE_URL or TURSO_DATABASE_URL to a shared persistent SQLite-compatible database in production. Vercel functions cannot share a local /tmp database.",
+      "Set DATABASE_URL or TURSO_DATABASE_URL to a shared persistent SQLite-compatible database in production.",
     );
   }
 

@@ -6,7 +6,7 @@ The app uses Next.js App Router and TypeScript. Route Handlers expose server API
 
 ### Database
 
-Drizzle ORM uses the libSQL client. Local development uses a SQLite file with `DATABASE_URL=file:local.db`. Production requires an explicit database URL; the app does not silently fall back to a per-function `/tmp` database. Vercel production rejects `file:` URLs and requires a shared persistent libSQL database configured with `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` (or `DATABASE_URL` and `DATABASE_AUTH_TOKEN`). Vercel instances do not share `/tmp`, so conversations created by one function instance would otherwise be missing from another.
+Drizzle ORM uses the libSQL client. Local development uses a SQLite file with `DATABASE_URL=file:local.db`. Vercel production with no database URL uses a temporary SQLite database at `file:/tmp/my-agent.db`; on first use, the app applies migrations and seeds the demo customer and policy data. Vercel instances do not share `/tmp`, and the filesystem can be cleared when an instance is recycled, so conversations and other writes may be missing between requests. This mode is for temporary demos only. For persistent Vercel data, configure a shared libSQL database with `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` (or `DATABASE_URL` and `DATABASE_AUTH_TOKEN`). A configured `file:` URL is still rejected on Vercel production.
 
 For a single application host with a persistent disk or volume, `DATABASE_URL` can point to a file on that mount, such as `file:/data/my-agent.db` when `/data` is the volume mount. The directory must exist and be writable by the app. Do not share a SQLite file across independent hosts. A remote SQLite-compatible endpoint is also supported through `DATABASE_URL`/`DATABASE_AUTH_TOKEN` or the Turso integration names `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`.
 
@@ -55,7 +55,7 @@ Policy text and citations are authoritative in SQLite. When Hugging Face and Qdr
 
 ### Production deployment
 
-For Vercel, configure a shared persistent libSQL database, then run `npm run db:migrate` against it. For a new, dedicated demo database, run `npm run db:seed` and `npm run db:seed:policies` to populate the sample customer, orders, and policies. Do not seed sample data into a database containing real customer or order records. Do not expose the no-login demo identity as a real multi-customer storefront.
+For persistent Vercel deployments, configure a shared libSQL database and run `npm run db:migrate` against it. For a new, dedicated demo database, also run `npm run db:seed` and `npm run db:seed:policies` to populate the sample customer, orders, and policies. Do not seed sample data into a database containing real customer or order records. Do not expose the no-login demo identity as a real multi-customer storefront.
 
 ### Agent guardrails
 
