@@ -13,9 +13,13 @@ let ephemeralInitialization: Promise<void> | undefined;
 
 function getDatabaseUrl(): string | undefined {
   return (
-    process.env.DATABASE_URL ??
-    process.env.TURSO_DATABASE_URL ??
-    (process.env.NODE_ENV === "production" ? undefined : "file:local.db")
+    process.env.DATABASE_URL ||
+    process.env.TURSO_DATABASE_URL ||
+    (process.env.VERCEL === "1"
+      ? "file:/tmp/my-agent.db"
+      : process.env.NODE_ENV === "production"
+        ? undefined
+        : "file:local.db")
   );
 }
 

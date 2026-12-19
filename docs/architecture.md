@@ -6,7 +6,7 @@ The app uses Next.js App Router and TypeScript. Route Handlers expose server API
 
 ### Database
 
-Drizzle ORM uses the libSQL client. Local development uses a SQLite file with `DATABASE_URL=file:local.db`. For an assignment/demo deployed to Vercel, set `DATABASE_URL=file:/tmp/my-agent.db`. On first use, each function instance creates the schema and seeds the demo customer, orders, and policies. Vercel instances do not share `/tmp`, and instance recycling may erase data; this mode is intentionally ephemeral and is not suitable for shared production data.
+Drizzle ORM uses the libSQL client. Local development uses a SQLite file with `DATABASE_URL=file:local.db`. For an assignment/demo deployed to Vercel, the app defaults to `file:/tmp/my-agent.db` when `DATABASE_URL` is unset. On first use, each function instance creates the schema and seeds the demo customer, orders, and policies. Vercel instances do not share `/tmp`, and instance recycling may erase data; this mode is intentionally ephemeral and is not suitable for shared production data.
 
 For a single application host with a persistent disk or volume, `DATABASE_URL` can point to a file on that mount, such as `file:/data/my-agent.db` when `/data` is the volume mount. The directory must exist and be writable by the app. Do not share a SQLite file across independent hosts. A remote SQLite-compatible endpoint is also supported through `DATABASE_URL`/`DATABASE_AUTH_TOKEN` or the Turso integration names `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`.
 
@@ -55,7 +55,7 @@ Policy text and citations are authoritative in SQLite. When Hugging Face and Qdr
 
 ### Production deployment
 
-For a temporary Vercel assignment deployment, set `DATABASE_URL=file:/tmp/my-agent.db`; each function initializes its own schema and demo data at runtime. For a persistent single-host deployment, set `DATABASE_URL` to a file on its mounted volume, run `npm run db:migrate`, and seed the required data. Do not expose the no-login demo identity as a real multi-customer storefront.
+For a temporary Vercel assignment deployment, the default `/tmp` database is initialized at runtime. For a persistent single-host deployment, set `DATABASE_URL` to a file on its mounted volume, run `npm run db:migrate`, and seed the required data. Do not expose the no-login demo identity as a real multi-customer storefront.
 
 ### Agent guardrails
 
